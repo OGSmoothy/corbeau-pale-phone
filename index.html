@@ -17,7 +17,8 @@ body{display:flex;align-items:center;justify-content:center;background:radial-gr
 #sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 36px;z-index:150;font-size:16px;font-weight:600;pointer-events:none}
 #sbar .r{display:flex;gap:6px;align-items:center}
 #sbar svg{height:12px;fill:#fff}
-#hbar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;opacity:.85;z-index:160;cursor:pointer}
+#gest{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:158;touch-action:none}
+#hbar{touch-action:none;position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;opacity:.85;z-index:160;cursor:pointer}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;z-index:1}
 .scr.on{display:flex}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -31,7 +32,8 @@ button:active{opacity:.6}
 .pill{background:var(--blue);border-radius:14px;padding:15px 22px;font-weight:600;font-size:17px;width:100%}
 .pill.gr{background:var(--card);color:var(--blue)}
 /* ---------- écran verrouillé ---------- */
-#lock{align-items:center;padding-top:70px;background:transparent}
+#lock{align-items:center;padding-top:70px;background:transparent;touch-action:none}
+#ph{touch-action:manipulation}.scr:not(#lock) .scroll{touch-action:pan-y}
 #lk-date{font-size:20px;font-weight:600;opacity:.9;margin-top:10px;color:#ffffffcc}
 #lk-time{font-size:94px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums;text-shadow:0 2px 20px #0006}
 #lnot{width:calc(100% - 20px);margin-top:26px;display:flex;flex-direction:column;gap:8px;overflow:hidden;flex:1;max-height:360px}
@@ -182,7 +184,7 @@ input[type=range]{width:100%;height:46px;accent-color:var(--blue)}
  </section>
 
  <section class="scr" id="mini"><h1 id="mT"></h1><div class="dim" id="mD" style="margin:2px 0 8px"></div><div id="mB" style="flex:1;display:flex;flex-direction:column;justify-content:center"></div><button class="btn" id="mSkip" style="opacity:.8">Annuler l'épreuve</button></section>
- <div id="hbar"></div>
+ <div id="gest"></div><div id="hbar"></div>
 </div>
 <script>
 "use strict";
@@ -301,13 +303,21 @@ setInterval(()=>{mm++;if(mm>59){mm=0;hh++}if(mm%3===0&&bat>9)bat--;tick()},20000
 const urlc=(new URLSearchParams(location.search).get("c")||"").toUpperCase();if(urlc)$("code").value=urlc;
 $("sens").onclick=async()=>{aud();try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const a=await DeviceOrientationEvent.requestPermission();if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission();$("pst").textContent=a==="granted"?"Capteurs autorisés ✔":"Capteurs refusés (mode manuel)"}else $("pst").textContent="Capteurs prêts ✔ (si votre appareil en a)"}catch(e){$("pst").textContent="Capteurs indisponibles (mode manuel)"}};
 $("go").onclick=()=>{aud();code=$("code").value.trim().toUpperCase();if(code.length!==4){$("pst").textContent="Le code a 4 lettres.";return}
- if(L)L.close();L=new Link(code,onMsg,ok=>{if(ok){L.send("hello",{});if($("pair").classList.contains("on")){show("lock");buildHome();lockUI()}}});L.connect();setInterval(()=>L&&L.send("ping",{}),12000);
+ if(L)L.close();L=new Link(code,onMsg,ok=>{if(ok){L.send("hello",{});if($("pair").classList.contains("on")){show("lock");buildHome();lockUI()}}});L.connect();if(!window.__pg)window.__pg=setInterval(()=>L&&L.send("ping",{}),12000);
  $("pst").textContent="Connexion…";setTimeout(()=>{if($("pair").classList.contains("on"))$("pst").textContent="Pas de réponse. Vérifiez le code et la connexion."},6000)};
 window.addEventListener("pagehide",()=>{try{L&&L.send("bye",{})}catch(e){}});
 function show(id){["pair","lock","home","app","call","mini"].forEach(k=>$(k).classList.toggle("on",k===id));$("hbar").style.display=id==="pair"?"none":"block"}
 function lockUI(){locked=true;$("lk-time").textContent=clock();renderLockNotifs()}
 function unlock(){if(!locked)return;locked=false;ping();show("home");badges()}
-(()=>{let y0=null;const l=$("lock");l.addEventListener("pointerdown",e=>y0=e.clientY);l.addEventListener("pointerup",e=>{if(y0!=null&&(y0-e.clientY>40||Math.abs(y0-e.clientY)<6)){unlock()}y0=null})})();
+(()=>{/* glisser vers le haut : déverrouiller (écran verrouillé) ou revenir à l'accueil (depuis le bord bas) */
+ const ph=$("ph");let y0=null,x0=0,edge=false,done=false;
+ ph.addEventListener("pointerdown",e=>{const r=ph.getBoundingClientRect();y0=e.clientY;x0=e.clientX;done=false;edge=(r.bottom-e.clientY)<70});
+ ph.addEventListener("pointermove",e=>{if(y0==null||done)return;const dy=y0-e.clientY;if(dy<45||Math.abs(e.clientX-x0)>dy)return;
+  if($("lock").classList.contains("on")){done=true;unlock()}
+  else if(edge&&!$("mini").classList.contains("on")&&!$("call").classList.contains("on")&&!$("pair").classList.contains("on")){done=true;cur=null;sub=null;show("home");badges()}});
+ const up=e=>{if(y0!=null&&!done&&$("lock").classList.contains("on")&&Math.abs(y0-e.clientY)<8)unlock();y0=null};
+ const g=$("gest");let gy=null;g.addEventListener("pointerdown",e=>{gy=e.clientY;g.setPointerCapture(e.pointerId)});g.addEventListener("pointermove",e=>{if(gy==null||gy-e.clientY<35)return;gy=null;if($("lock").classList.contains("on"))unlock();else if(!$("mini").classList.contains("on")&&!$("call").classList.contains("on")&&!$("pair").classList.contains("on")){cur=null;sub=null;show("home");badges()}});g.addEventListener("pointerup",e=>{if(gy!=null&&Math.abs(gy-e.clientY)<8&&$("lock").classList.contains("on"))unlock();gy=null});
+ ph.addEventListener("pointerup",up);ph.addEventListener("pointercancel",()=>y0=null)})();
 $("hbar").onclick=()=>{if($("lock").classList.contains("on"))return unlock();if($("mini").classList.contains("on")||$("call").classList.contains("on"))return;cur=null;show("home");badges()};
 $("lk-hint").onclick=unlock;
 /* ============ accueil ============ */
@@ -362,7 +372,7 @@ let pend=null,sub=null,dtab="world",mapv="plan",chr=null;
 const APPOF={cal:"cal",map:"map",cam:"cam",focus:"pho",alarm:"dec",lull:"mus",weather:"meteo",dial:"tel",wifi:"set"};
 const MNAME={cal:"Calendrier",map:"Plans",cam:"Appareil photo",focus:"Photos",alarm:"Horloge",lull:"Musique",weather:"Météo",dial:"Téléphone",wifi:"Réglages"};
 const PHT={ghost:"IMG_0666 — vous n'étiez pas seule",fenetre:"Fenêtre du fournil · 02:07",vitrine:"Vitrine · photo UV",brumeux:"Le Brumeux — archive Bonnefoy",concours:"Meule d'Or 2023 · 2e : B. Croûton"};
-function setPend(p){aud();pend=p;if(p.kind==="focus"&&p.photo&&!st.photos.find(x=>x.id===p.photo)){st.photos.push({id:p.photo,sharp:0,t:clock()});save()}ping();vib([80,60,80]);notif(APPOF[p.kind],"Mission · "+MNAME[p.kind],p.desc||p.title,null);badges();renderLockNotifs();if(cur)renderApp()}
+function setPend(p){if(pend&&pend.id===p.id)return;aud();pend=p;if(p.kind==="focus"&&p.photo&&!st.photos.find(x=>x.id===p.photo)){st.photos.push({id:p.photo,sharp:0,t:clock()});save()}ping();vib([80,60,80]);notif(APPOF[p.kind],"Mission · "+MNAME[p.kind],p.desc||p.title,null);badges();renderLockNotifs();if(cur)renderApp()}
 function complete(msg){if(!pend)return;const p=pend;pend=null;L.send("mini_done",{id:p.id,ok:true});fx("win");toast("✅ "+(msg||"Épreuve réussie"));badges();renderLockNotifs();if(cur)renderApp()}
 function mis(c,kind){if(pend&&pend.kind===kind){const d=document.createElement("div");d.className="mis";d.innerHTML="<b>🔎 Mission</b><br>"+esc(pend.desc||pend.title);c.appendChild(d)}}
 const bigT=(c,t)=>{const h=document.createElement("div");h.className="big";h.textContent=t;c.appendChild(h)};
