@@ -6,3 +6,10 @@ Hébergement (https obligatoire pour gyroscope/vibration/son) :
 3. Settings > Pages > Source : branche main, dossier / (root).
 4. Le lien sera : https://<votre-compte>.github.io/corbeau-pale-phone/
 Dans le jeu (PC) : bouton 📱 (ou touche P) -> code à 4 lettres -> à saisir sur le téléphone.
+
+NOUVEAUTÉS v5
+- Appareil photo : bouton « Caméra » (vraie caméra arrière, filtre UV, visée au gyroscope).
+- Journal : s'écrit à la fin de chaque dossier, partageable en image.
+- Indices : bouton « Un indice » (SMS du Commissaire), ou automatiquement après 70 s.
+- Dossier n°2 : 4 nouvelles épreuves (mélodie, télescope, intrus, phases de la Lune).
+- Installation : iPhone → Safari → Partager → « Sur l'écran d'accueil » ; Android → « Installer ».
