@@ -106,8 +106,8 @@ button:active{opacity:.6}
 .tg{margin-left:auto;width:51px;height:31px;border-radius:16px;background:#39393d;position:relative;transition:.2s;flex:none}.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px #0004}.tg.on{background:var(--green)}.tg.on::after{left:22px}
 .ftr{color:var(--gray);font-size:13px;margin:-14px 32px 22px;line-height:1.35}
 /* bannière */
-#banner{position:absolute;left:8px;right:8px;top:52px;z-index:190;transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.9,.3,1)}
-#banner.on{transform:none}
+#banner{position:absolute;left:8px;right:8px;top:52px;z-index:190;transform:translateY(calc(-100% - 80px));opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.2,.9,.3,1),opacity .3s}
+#banner.on{transform:none;opacity:1;pointer-events:auto}
 #banner .nt{background:#2c2c2ef2;box-shadow:0 8px 30px #0008;cursor:pointer;padding-top:12px}
 /* appel */
 #call{background:linear-gradient(#2b2b3a,#0b0b14);align-items:center;justify-content:space-between;padding:110px 26px 60px;text-align:center;z-index:50}
@@ -458,7 +458,7 @@ function applyScene(sc){const first=!st.vis[sc];st.vis[sc]=1;save();songOn=false
  if(sc==="cave"){setSig(0);if(first){setTimeout(()=>{sys("Système","Aucun service","Le réseau a disparu. Ou on l'a coupé.");vib([70,110,70,500,70,110,70])},1200)}}else setSig(4);
  if(first&&sc==="fromagerie")setTimeout(()=>sys("Météo","Alerte froid soudain","−6° dans la boutique : 8° de moins que prévu."),6000);
  if(first&&sc==="boul")setTimeout(()=>sys("Système","Température élevée","Le téléphone chauffe. Éloignez-le du four."),4500)}
-const MICRO={rue:[()=>{vib([40]);if(AC&&sound)noise2()},()=>sys("Météo","Alerte verglas","Verglas avant l'aube. Ou le Brumeux le fait exprès."),()=>{if(!pend&&!call){st.calls.push({from:"inc",ok:false,t:clock()});save();ringTone();vib([300,150,300]);sys("Téléphone","Appel manqué","Numéro masqué")}}],
+const MICRO={rue:[()=>{vib([40]);if(AC&&sound)noise2()},()=>sys("Météo","Alerte verglas","Verglas avant l'aube. Ou le Brumeux le fait exprès."),()=>{if(!pend&&!call&&!mini){startCall({id:"mask"+Date.now(),from:"inc",ghost:1,lines:["...","Vous êtes très près du réverbère.","Ne vous retournez pas."]})}}],
  fromagerie:[()=>{if(AC&&sound)tone(90,2,"sine",.08)},()=>sys("Notes","Rappel","« Appeler Gaston » — rappel créé par : ???"),()=>fx("flicker")],
  cave:[()=>{whisper();vib([30,40,30])},()=>fx("flicker"),()=>{bat=Math.max(6,bat-5);tick();sys("Système","Batterie faible","Il reste "+bat+" %. La nuit sera longue.")}],
  boul:[()=>fx("time"),()=>sys("Système","Température élevée","Fermez les applis : ça sent le brûlé."),()=>{if(AC&&sound)noise2()}]};
@@ -492,12 +492,12 @@ let call=null,rt=null,ctm=null;
 function speak(t){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 function startCall(p){locked=false;call={p,i:-1,ok:false};const k=p.from,c=CONTACTS[k]||{n:k};$("cav").style.cssText=avStyle(k);$("cav").textContent=initials(k);$("cnm").textContent=c.n;$("cst").textContent="mobile";$("cl").innerHTML="";
  $("cctl").innerHTML='<div class="cbs"><div class="cb2"><button class="rnd" id="cno" style="background:var(--red)">✕</button><small style="margin-top:6px">Refuser</small></div><div class="cb2"><button class="rnd" id="cok" style="background:var(--green)">📞</button><small style="margin-top:6px">Accepter</small></div></div>';show("call");$("isl").style.width="190px";
- const r=()=>{ringTone();vib([400,200,400])};if(p.out){$("cst").textContent="appel en cours…";$("cctl").style.visibility="hidden";tone(440,.8,"sine",.1);setTimeout(()=>{$("cok")&&$("cok").click()},1600)}else{r();rt=setInterval(r,2600)}
+ const r=()=>{ringTone();vib([400,200,400])};if(p.out){$("cst").textContent="appel en cours…";$("cctl").style.visibility="hidden";tone(440,.8,"sine",.1);setTimeout(()=>{$("cok")&&$("cok").click()},1600)}else{r();rt=setInterval(r,2600);if(p.ghost)setTimeout(()=>{if(call&&call.p===p&&!call.ok)endCall(false)},16000)}
  $("cno").onclick=()=>endCall(false);$("cok").onclick=()=>{$("cctl").style.visibility="visible";clearInterval(rt);call.ok=true;call.t0=Date.now();$("cst").textContent="00:00";ctm=setInterval(()=>{const s=Math.floor((Date.now()-call.t0)/1000);$("cst").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
   $("cctl").innerHTML='<div class="cgrid"><div>🔇<small>silence</small></div><div>⌨️<small>clavier</small></div><div>🔊<small>haut-parleur</small></div><div>➕<small>ajouter</small></div><div>📹<small>FaceTime</small></div><div>👤<small>contacts</small></div></div><button class="rnd" id="hang" style="background:var(--red)">📞</button>';$("hang").onclick=()=>endCall(true);nextLine()}}
 function nextLine(){call.i++;const ls=call.p.lines;if(call.i>=ls.length){$("cl").innerHTML='<div class="dim">Fin de la communication. Raccrochez.</div>';return}
  $("cl").innerHTML="";const d=document.createElement("div");d.textContent="« "+ls[call.i]+" »";$("cl").appendChild(d);const n=document.createElement("div");n.className="dim";n.style.marginTop="14px";n.textContent="(touchez pour continuer)";$("cl").appendChild(n);speak(ls[call.i]);$("cl").onclick=nextLine}
-function endCall(ok){const cb=call&&call.p.onend;clearInterval(rt);clearInterval(ctm);try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}$("cl").onclick=null;$("isl").style.width="";st.calls.push({from:call.p.from,ok,t:clock()});save();L.send("call_done",{id:call.p.id,ok});show("home");badges();if(ok&&cb)cb()}
+function endCall(ok){const cb=call&&call.p.onend;clearInterval(rt);clearInterval(ctm);try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}$("cl").onclick=null;$("isl").style.width="";st.calls.push({from:call.p.from,ok,t:clock()});save();L.send("call_done",{id:call.p.id,ok});call=null;show("home");badges();if(ok&&cb)cb()}
 /* ============ mini-jeux ============ */
 let mini=null;
 function finish(ok,msg){if(!mini)return;const m=mini;mini.clean&&mini.clean();mini=null;L.send("mini_done",{id:m.id,ok});$("mB").innerHTML='<div style="font-size:64px">'+(ok?"✅":"⏭")+"</div><h1>"+(ok?"Réussi !":"Épreuve annulée")+"</h1><div class=dim>"+esc(msg||"Regardez le PC.")+"</div>";if(ok){fx("win")}setTimeout(()=>{if(!mini){show("home");badges()}},1600)}
