@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0618"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Téléphone de l'inspectrice Vasseur</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05030c;color:#e6e9ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+#ph{position:relative;height:100%;max-width:480px;margin:0 auto;background:linear-gradient(#150a30,#06030f);overflow:hidden}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 30px)}
+.scr.on{display:flex}
+#sb{display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 18px 6px;font-size:13px;color:#aab;font-variant-numeric:tabular-nums;z-index:20;position:relative}
+h1{font-size:22px;margin:0 0 4px}
+button{font:inherit;color:inherit}
+.btn{background:#2a1d58;border:1px solid #6f5ad0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer}
+.btn.pri{background:#ffd24a;color:#241a00;border-color:#ffd24a}
+.btn:active{transform:scale(.97)}
+#pair{align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#pair input{font-size:38px;letter-spacing:.35em;text-transform:uppercase;text-align:center;width:9em;background:#10092a;border:2px solid #6f5ad0;color:#ffd24a;border-radius:14px;padding:10px;font-weight:700}
+#pair small,.dim{color:#8f93c0;font-size:13px;line-height:1.4}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;padding:26px 22px;margin-top:auto;margin-bottom:auto}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;background:none;border:0;position:relative;cursor:pointer}
+.app i{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;font-style:normal;box-shadow:0 4px 14px #0008}
+.bd{position:absolute;top:-4px;right:6px;background:#e83a4a;border-radius:99px;min-width:20px;height:20px;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 5px;font-weight:700}
+#hdr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #2a2050}
+#hdr b{flex:1;font-size:18px}
+#body{flex:1;overflow:auto;padding:12px 14px}
+.row{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #20184a;cursor:pointer}
+.av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#4a3a9a}
+.bub{max-width:80%;padding:9px 13px;border-radius:16px;margin:6px 0;font-size:15px;line-height:1.35}
+.bub.in{background:#241a52;border-bottom-left-radius:4px}
+.bub.me{background:#2e7d5a;margin-left:auto;border-bottom-right-radius:4px}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chs button{background:#10092a;border:1px solid #6f5ad0;border-radius:14px;padding:10px 12px;text-align:left}
+.cl{padding:10px 12px;border-left:3px solid #ffd24a;background:#171034;margin:8px 0;border-radius:0 8px 8px 0;font-size:14px;line-height:1.4}
+.inv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inv div{background:#171034;border:1px solid #3a2d78;border-radius:12px;padding:10px;text-align:center;font-size:12px}
+.inv canvas{width:56px;height:56px;image-rendering:pixelated}
+#banner{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 34px);background:#1c1344f2;border:1px solid #6f5ad0;border-radius:16px;padding:10px 14px;z-index:40;transform:translateY(-140%);transition:transform .3s}
+#banner.on{transform:none}
+#banner b{display:block;font-size:13px;color:#ffd24a}
+#call{background:radial-gradient(#2a1a5a,#05030c);align-items:center;justify-content:space-between;padding:90px 20px 50px;text-align:center;z-index:50}
+#call .av{width:110px;height:110px;font-size:44px;margin:0 auto 14px}
+#call h1{font-size:30px}
+#cl{font-size:18px;line-height:1.45;min-height:7em;padding:0 8px}
+.rnd{width:74px;height:74px;border-radius:50%;border:0;font-size:30px}
+#mini{background:#05030c;z-index:60;padding:calc(env(safe-area-inset-top) + 38px) 16px 22px;text-align:center}
+#mini h1{color:#ffd24a}
+#mini canvas{width:100%;max-width:420px;touch-action:none;border-radius:16px;border:2px solid #6f5ad0}
+.bar{height:16px;border-radius:9px;background:#171034;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:#ffd24a;width:0}
+input[type=range]{width:100%;height:46px}
+.glitch{animation:gl .9s steps(2,end)}
+@keyframes gl{0%{filter:hue-rotate(0)}20%{transform:translate(-6px,2px) skewX(6deg);filter:hue-rotate(90deg) saturate(3)}40%{transform:translate(8px,-3px);filter:invert(1)}60%{transform:translate(-3px,5px) skewX(-8deg);filter:hue-rotate(200deg)}100%{transform:none;filter:none}}
+.flick{animation:fk 1.4s steps(1,end)}
+@keyframes fk{0%,30%,60%{opacity:1}15%,45%,75%{opacity:.15}}
+.st{font-size:12px;padding:3px 8px;border-radius:99px;background:#1a3a2a;color:#7fe0a8}
+.st.off{background:#3a1a1a;color:#e08080}
+</style></head><body>
+<div id="ph">
+ <div id="sb"><span id="clk">02:14</span><span><span id="net" class="st off">hors ligne</span> &nbsp;📶 <span id="bat">73</span>%🔋</span></div>
+ <div id="banner"><b id="bnT"></b><span id="bnX"></span></div>
+
+ <div class="scr on" id="pair">
+  <div style="font-size:56px">📱</div><h1>Téléphone de l'inspectrice</h1>
+  <div class="dim">Entrez le code affiché sur le PC dans le jeu<br>(bouton « 📱 Téléphone »).</div>
+  <input id="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+  <button class="btn pri" id="go">Associer</button>
+  <button class="btn" id="sens">🎯 Activer les capteurs (gyroscope)</button>
+  <small id="pst"></small>
+  <small>Gardez cet écran allumé pendant la partie. Mettez le son, c'est important : il y aura des fantômes.</small>
+ </div>
+
+ <div class="scr" id="home">
+  <div id="grid"></div>
+  <div style="text-align:center;padding:0 0 22px" class="dim" id="hs">Saint-Corbeau-les-Brumes — 02:14</div>
+ </div>
+
+ <div class="scr" id="app"><div id="hdr"><button class="btn" id="back">←</button><b id="appT"></b></div><div id="body"></div></div>
+
+ <div class="scr" id="call">
+  <div><div class="av" id="cav"></div><h1 id="cnm"></h1><div class="dim" id="cst">appel entrant…</div></div>
+  <div id="cl"></div>
+  <div style="display:flex;gap:44px;align-items:center"><button class="rnd" id="cno" style="background:#e83a4a">✕</button><button class="rnd" id="cok" style="background:#2eb86a">✆</button></div>
+ </div>
+
+ <div class="scr" id="mini"><h1 id="mT"></h1><div class="dim" id="mD" style="margin:4px 0 10px"></div><div id="mB" style="flex:1;display:flex;flex-direction:column;justify-content:center"></div><button class="btn" id="mSkip" style="margin-top:8px;opacity:.7">Je ne peux pas (passer)</button></div>
+</div>
+<script>
+"use strict";
+/* ============ configuration (clés publiques, prévues pour être exposées) ============ */
+const SB={ref:"vuqgzjuavptpatxfpwdi",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1cWd6anVhdnB0cGF0eGZwd2RpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0Nzk2NTksImV4cCI6MjExMjA1NTY1OX0.xMXOLblkHgNnu2VsQ-FQHBz_eTX7WiiG9VALSXbhy-k"};
+const $=id=>document.getElementById(id);
+/* ============ liaison temps réel (protocole Phoenix de Supabase Realtime) ============ */
+class Link{
+ constructor(code,onmsg,onst){this.code=code;this.onmsg=onmsg;this.onst=onst;this.r=0;this.ws=null;this.dead=false;this.mock=/mock/.test(location.hash+location.search)}
+ connect(){
+  if(this.mock){this.bc=new BroadcastChannel("corbeau-"+this.code);this.bc.onmessage=e=>this.onmsg(e.data.ev,e.data.p);this.onst(true);return}
+  const ws=this.ws=new WebSocket("wss://"+SB.ref+".supabase.co/realtime/v1/websocket?apikey="+SB.key+"&vsn=1.0.0");
+  ws.onopen=()=>{this.raw("phx_join",{config:{broadcast:{self:false,ack:false},presence:{key:""},postgres_changes:[],private:false}});this.hb=setInterval(()=>{this.raw("heartbeat",{},"phoenix")},25000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.event==="phx_reply"&&m.topic==="realtime:corbeau-"+this.code&&m.payload&&m.payload.status==="ok"&&!this.joined){this.joined=true;this.onst(true)}
+   else if(m.event==="broadcast"&&m.payload)this.onmsg(m.payload.event,m.payload.payload||{})};
+  ws.onclose=()=>{clearInterval(this.hb);this.joined=false;this.onst(false);if(!this.dead)setTimeout(()=>this.connect(),2000)};
+  ws.onerror=()=>{try{ws.close()}catch(e){}}
+ }
+ raw(event,payload,topic){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify({topic:topic||"realtime:corbeau-"+this.code,event,payload,ref:String(++this.r)}))}
+ send(ev,p){if(this.mock){this.bc.postMessage({ev,p:p||{}});return}this.raw("broadcast",{type:"broadcast",event:ev,payload:p||{}})}
+ close(){this.dead=true;try{this.ws&&this.ws.close()}catch(e){}}
+}
+/* ============ état ============ */
+let L=null,code="",st=JSON.parse(localStorage.getItem("cp_phone")||"null")||{sms:{},unread:{},inv:[],clues:[],calls:[],scene:"rue"},voice=true;
+const save=()=>{try{localStorage.setItem("cp_phone",JSON.stringify(st))}catch(e){}};
+const CONTACTS={cmsr:{n:"Commissaire Lemoine",c:"#c8402c"},pin:{n:"Brigadier Pinchon",c:"#3a56b8"},bon:{n:"Mme Bonnefoy",c:"#9a5ac8"},inc:{n:"Numéro masqué",c:"#444"},gas:{n:"G. (inconnu)",c:"#2a9a94"}};
+/* ============ audio ============ */
+let AC=null,master=null,ambN=null;
+function aud(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination)}catch(e){}}
+function tone(f,d,ty,v,dl){if(!AC)return;const t=AC.currentTime+(dl||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function ambience(scene){if(!AC)return;if(ambN){try{ambN.s.stop()}catch(e){}}const s=AC.createBufferSource();s.buffer=noiseBuf();s.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value={rue:700,fromagerie:260,cave:160,boul:300}[scene]||400;const g=AC.createGain();g.gain.value={rue:.05,fromagerie:.012,cave:.02,boul:.015}[scene]||.02;s.connect(f);f.connect(g);g.connect(master);s.start();ambN={s}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function ping(){tone(880,.15,"sine",.2);tone(1320,.3,"sine",.1,.1)}
+function ringTone(){tone(740,.18,"square",.12);tone(740,.18,"square",.12,.22);tone(988,.18,"square",.12,.5)}
+function spook(){tone(55,1.2,"sawtooth",.15);tone(58,1.2,"sawtooth",.12);tone(1760,.6,"sine",.04,.3)}
+/* ============ horloge & batterie ============ */
+let bat=73,hh=2,mm=14;setInterval(()=>{mm++;if(mm>59){mm=0;hh++}$("clk").textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");if(mm%3===0&&bat>9)bat--;$("bat").textContent=bat},20000);
+/* ============ appairage ============ */
+const urlc=(new URLSearchParams(location.search).get("c")||"").toUpperCase();if(urlc)$("code").value=urlc;
+$("sens").onclick=async()=>{aud();try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const a=await DeviceOrientationEvent.requestPermission();if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission();$("pst").textContent=a==="granted"?"Capteurs activés ✔":"Capteurs refusés (mode manuel)"}else $("pst").textContent="Capteurs prêts ✔ (si votre appareil en a)"}catch(e){$("pst").textContent="Capteurs indisponibles (mode manuel)"}};
+$("go").onclick=()=>{aud();code=$("code").value.trim().toUpperCase();if(code.length!==4){$("pst").textContent="Le code a 4 lettres.";return}
+ if(L)L.close();L=new Link(code,onMsg,ok=>{$("net").textContent=ok?"en ligne":"hors ligne";$("net").className="st"+(ok?"":" off");if(ok){L.send("hello",{});show("home");buildHome()}});L.connect();setInterval(()=>L&&L.send("ping",{}),12000);
+ $("pst").textContent="Connexion…";setTimeout(()=>{if(!$("home").classList.contains("on"))$("pst").textContent="Pas de réponse. Vérifiez le code et la connexion."},6000)};
+window.addEventListener("pagehide",()=>{try{L&&L.send("bye",{})}catch(e){}});
+function show(id){["pair","home","app","call","mini"].forEach(k=>$(k).classList.toggle("on",k===id))}
+/* ============ accueil ============ */
+const APPS=[["sms","💬","Messages","#2e7d5a"],["tel","📞","Téléphone","#3a56b8"],["note","📓","Carnet","#a8702a"],["inv","🎒","Inventaire","#6a3aa8"],["set","⚙️","Réglages","#555"]];
+function buildHome(){const g=$("grid");g.innerHTML="";APPS.forEach(a=>{const b=document.createElement("button");b.className="app";b.innerHTML='<i style="background:'+a[3]+'">'+a[1]+'</i>'+a[2]+'<span class="bd" id="bd_'+a[0]+'"></span>';b.onclick=()=>openApp(a[0]);g.appendChild(b)});badges()}
+function badges(){const n=Object.values(st.unread).reduce((a,b)=>a+b,0);const b=$("bd_sms");if(b){b.style.display=n?"flex":"none";b.textContent=n}$("hs").textContent="Saint-Corbeau-les-Brumes — "+({rue:"rue des Meules",fromagerie:"fromagerie",cave:"cave",boul:"fournil"}[st.scene]||"")}
+let cur=null,thread=null;
+function openApp(a,t){cur=a;thread=t||null;show("app");$("back").onclick=()=>{if(cur==="sms"&&thread){thread=null;renderApp()}else{cur=null;show("home");badges()}};renderApp()}
+function renderApp(){const b=$("body");b.innerHTML="";const T=$("appT");
+ if(cur==="sms"){if(!thread){T.textContent="Messages";const ks=Object.keys(st.sms);if(!ks.length)b.innerHTML='<div class="dim" style="padding:20px">Aucun message pour l\'instant.</div>';ks.forEach(k=>{const c=CONTACTS[k]||{n:k,c:"#555"},m=st.sms[k],l=m[m.length-1];const r=document.createElement("div");r.className="row";r.innerHTML='<div class="av" style="background:'+c.c+'">'+c.n[0]+'</div><div style="flex:1"><b>'+c.n+'</b><div class="dim">'+esc(l.text.slice(0,48))+"</div></div>"+(st.unread[k]?'<span class="bd" style="display:flex;position:static">'+st.unread[k]+"</span>":"");r.onclick=()=>{thread=k;st.unread[k]=0;save();renderApp()};b.appendChild(r)})}
+  else{const c=CONTACTS[thread]||{n:thread};T.textContent=c.n;st.unread[thread]=0;(st.sms[thread]||[]).forEach(m=>{const d=document.createElement("div");d.className="bub "+(m.me?"me":"in");d.textContent=m.text;b.appendChild(d)});const last=(st.sms[thread]||[]).slice(-1)[0];if(last&&last.ch&&!last.done){const w=document.createElement("div");w.className="chs";last.ch.forEach((t,i)=>{const x=document.createElement("button");x.textContent=t;x.onclick=()=>{last.done=1;st.sms[thread].push({me:1,text:t});save();L.send("reply",{id:last.id,i});renderApp()};w.appendChild(x)});b.appendChild(w)}b.scrollTop=1e5}}
+ else if(cur==="tel"){T.textContent="Téléphone";if(!st.calls.length)b.innerHTML='<div class="dim" style="padding:20px">Aucun appel récent.</div>';st.calls.slice().reverse().forEach(c=>{const r=document.createElement("div");r.className="row";r.innerHTML='<div class="av" style="background:'+(CONTACTS[c.from]||{c:"#555"}).c+'">'+((CONTACTS[c.from]||{n:"?"}).n[0])+"</div><div><b>"+((CONTACTS[c.from]||{n:c.from}).n)+'</b><div class="dim">'+(c.ok?"appel reçu":"manqué")+"</div></div>";b.appendChild(r)})}
+ else if(cur==="note"){T.textContent="Carnet";if(!st.clues.length)b.innerHTML='<div class="dim" style="padding:20px">Rien pour l\'instant. Jouez sur le PC : les pistes arrivent ici.</div>';st.clues.forEach(c=>{const d=document.createElement("div");d.className="cl";d.textContent=c[1];b.appendChild(d)})}
+ else if(cur==="inv"){T.textContent="Inventaire";const g=document.createElement("div");g.className="inv";if(!st.inv.length)b.innerHTML='<div class="dim" style="padding:20px">Vos poches sont vides.</div>';st.inv.forEach(it=>{const d=document.createElement("div"),k=document.createElement("canvas");k.width=k.height=16;const x=k.getContext("2d");it.ic.forEach(([a,b2,w,h,col])=>{x.fillStyle=col;x.fillRect(a,b2,w,h)});d.appendChild(k);d.appendChild(document.createTextNode(it.n));g.appendChild(d)});if(st.inv.length)b.appendChild(g)}
+ else if(cur==="set"){T.textContent="Réglages";b.innerHTML='<div class="row"><b style="flex:1">Voix des appels</b><button class="btn" id="sv">'+(voice?"activée":"coupée")+'</button></div><div class="row"><b style="flex:1">Capteurs (gyroscope)</b><button class="btn" id="ss">activer</button></div><div class="row"><b style="flex:1">Tester la sonnerie</b><button class="btn" id="st2">♪</button></div><div class="dim" style="padding:12px">Code de la partie : <b>'+code+'</b></div><div class="row"><b style="flex:1;color:#e08080">Oublier ce téléphone</b><button class="btn" id="sx">réinitialiser</button></div>';
+  $("sv").onclick=()=>{voice=!voice;renderApp()};$("ss").onclick=()=>$("sens").click();$("st2").onclick=()=>{aud();ringTone();vib([200,100,200])};$("sx").onclick=()=>{localStorage.removeItem("cp_phone");location.reload()}}}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function notif(t,x){$("bnT").textContent=t;$("bnX").textContent=x;$("banner").classList.add("on");clearTimeout(notif.h);notif.h=setTimeout(()=>$("banner").classList.remove("on"),3200)}
+/* ============ messages reçus ============ */
+function onMsg(ev,p){
+ if(ev==="hello"||ev==="ping"){return}
+ if(ev==="sync"){st.inv=p.inv||[];st.clues=p.clues||[];if(p.scene&&p.scene!==st.scene){st.scene=p.scene;ambience(p.scene)}save();if(cur==="inv"||cur==="note")renderApp();badges()}
+ else if(ev==="sms"){const k=p.from;if((st.sms[k]||[]).some(m=>m.id===p.id))return;(st.sms[k]=st.sms[k]||[]).push({text:p.text,ch:p.ch,id:p.id});if(!(cur==="sms"&&thread===k))st.unread[k]=(st.unread[k]||0)+1;save();const c=CONTACTS[k]||{n:k};if(AC){tone(1100,.12,"triangle",.2);tone(1500,.18,"triangle",.15,.12)}vib([80,60,80]);notif(c.n,p.text);if(cur==="sms")renderApp();badges()}
+ else if(ev==="call")startCall(p);
+ else if(ev==="mini")startMini(p);
+ else if(ev==="fx")fx(p.kind);
+}
+function fx(k){const ph=$("ph");
+ if(k==="glitch"){ph.classList.remove("glitch");void ph.offsetWidth;ph.classList.add("glitch");spook();vib([40,30,40,30,200])}
+ else if(k==="flicker"){ph.classList.remove("flick");void ph.offsetWidth;ph.classList.add("flick");tone(120,.5,"sawtooth",.1);vib([30,20,30])}
+ else if(k==="thunder"){tone(50,1.6,"sawtooth",.2);vib([300])}
+ else if(k==="meow"){tone(700,.15,"triangle",.15);tone(900,.25,"triangle",.12,.12)}
+ else if(k==="ring"){ringTone()}
+ else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(f,.3,"square",.1,i*.14));vib([100,50,100,50,300])}
+}
+/* ============ appel entrant ============ */
+let call=null,rt=null;
+function speak(t){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function startCall(p){call={p,i:-1,ok:false};const c=CONTACTS[p.from]||{n:p.from,c:"#555"};$("cav").textContent=c.n[0];$("cav").style.background=c.c;$("cnm").textContent=c.n;$("cst").textContent="appel entrant…";$("cl").textContent="";$("cok").style.display=$("cno").style.display="";show("call");
+ const r=()=>{ringTone();vib([400,200,400])};r();rt=setInterval(r,2400);
+ $("cno").onclick=()=>endCall(false);$("cok").onclick=()=>{clearInterval(rt);speechSynthesis&&0;call.ok=true;$("cst").textContent="en communication";$("cno").style.display="none";$("cok").style.display="none";nextLine()}}
+function nextLine(){call.i++;const ls=call.p.lines;if(call.i>=ls.length){$("cst").textContent="appel terminé";$("cl").innerHTML='<button class="btn pri" id="hang">Raccrocher</button>';$("hang").onclick=()=>endCall(true);return}
+ $("cl").innerHTML="";const d=document.createElement("div");d.textContent="« "+ls[call.i]+" »";$("cl").appendChild(d);const n=document.createElement("div");n.className="dim";n.style.marginTop="16px";n.textContent="(touchez l'écran pour continuer)";$("cl").appendChild(n);speak(ls[call.i]);$("call").onclick=e=>{if(e.target.tagName==="BUTTON")return;nextLine()}}
+function endCall(ok){clearInterval(rt);try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}$("call").onclick=null;st.calls.push({from:call.p.from,ok});save();L.send("call_done",{id:call.p.id,ok});show("home");badges()}
+/* ============ mini-jeux ============ */
+let mini=null;
+function finish(ok,msg){if(!mini)return;const m=mini;mini.clean&&mini.clean();mini=null;L.send("mini_done",{id:m.id,ok});$("mB").innerHTML='<div style="font-size:64px">'+(ok?"✅":"⏭")+"</div><h1>"+(ok?"Réussi !":"Passé")+"</h1><div class=dim>"+esc(msg||"Regardez le PC.")+"</div>";if(ok){fx("win")}setTimeout(()=>{show("home");badges()},1600)}
+function startMini(p){aud();mini={id:p.id,kind:p.kind};show("mini");$("mT").textContent=p.title||"Épreuve";$("mSkip").onclick=()=>finish(false,"Vous retournez sur le PC.");const b=$("mB");b.innerHTML="";vib([200]);ping();
+ ({dust,echo,tune,shake})[p.kind](b,p)}
+/* -- relevé d'empreintes : balayez avec le doigt -- */
+function dust(b){$("mD").textContent="Passez le doigt sur la surface pour révéler les empreintes avec la poudre.";const cv=document.createElement("canvas");cv.width=320;cv.height=320;b.appendChild(cv);const x=cv.getContext("2d");
+ x.fillStyle="#1a1830";x.fillRect(0,0,320,320);x.fillStyle="#e8e4ff";for(let i=0;i<7;i++){const px=40+(i%2)*90+(i>3?60:0),py=30+i*38;x.fillRect(px,py,34,12);x.fillRect(px+4,py-8,10,8);x.fillRect(px+20,py-6,10,6)}x.fillStyle="#fff";x.font="bold 15px monospace";x.fillText("POINTURE 44 — CHAUSSONS",30,308);
+ const top=document.createElement("canvas");top.width=top.height=320;const t=top.getContext("2d");t.fillStyle="#6a6a8a";t.fillRect(0,0,320,320); const ov=document.createElement("canvas");ov.width=ov.height=320;const o=ov.getContext("2d");o.fillStyle="#707090";o.fillRect(0,0,320,320);cv.style.background="#000";
+ // on affiche l'image cachée sous la couche ov : ov est la couche de poudre à effacer
+ const view=document.createElement("canvas");view.width=view.height=320;view.style.cssText="position:absolute;inset:0;width:100%;height:100%;border-radius:14px;touch-action:none";const wrap=document.createElement("div");wrap.style.cssText="position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1";b.innerHTML="";b.appendChild(wrap);cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";wrap.appendChild(cv);wrap.appendChild(view);const v=view.getContext("2d");v.fillStyle="#707090";v.fillRect(0,0,320,320);v.fillStyle="#fff";v.font="14px monospace";v.fillText("balayez ici",110,160);
+ const bar=document.createElement("div");bar.className="bar";bar.innerHTML="<i></i>";b.appendChild(bar);let down=false,tot=0,last=0;
+ const pos=e=>{const r=view.getBoundingClientRect(),q=e.touches?e.touches[0]:e;return[(q.clientX-r.left)/r.width*320,(q.clientY-r.top)/r.height*320]};
+ const dr=e=>{if(!down)return;e.preventDefault();const[a,c2]=pos(e);v.globalCompositeOperation="destination-out";v.beginPath();v.arc(a,c2,22,0,7);v.fill();if(Date.now()-last>120){last=Date.now();tone(200+Math.random()*80,.05,"sawtooth",.04);vib(8);const d=v.getImageData(0,0,320,320).data;let c3=0;for(let i=3;i<d.length;i+=64)if(d[i]<40)c3++;const f=c3/(d.length/64);bar.firstChild.style.width=Math.min(100,f/.6*100)+"%";if(f>.6)finish(true,"Pointure 44. Des chaussons. Pleins de farine.")}};
+ view.addEventListener("touchstart",e=>{down=true;dr(e)},{passive:false});view.addEventListener("touchmove",dr,{passive:false});window.addEventListener("touchend",()=>down=false);view.addEventListener("mousedown",e=>{down=true;dr(e)});view.addEventListener("mousemove",dr);window.addEventListener("mouseup",()=>down=false)}
+/* -- détecteur d'écho : tournez le téléphone (gyroscope) pour viser le mur creux -- */
+function echo(b){$("mD").textContent="Tournez-vous lentement : le « ping » s'accélère quand vous visez le mur creux. Tenez la visée 2 secondes.";const target=Math.random()*360;let heading=0,got=false,hold=0,man=null;
+ b.innerHTML='<div style="font-size:90px;transform:rotate(0);transition:transform .1s" id="nd">🧭</div><div class="bar"><i id="eb"></i></div><div class="dim" id="ei">En attente du capteur…</div><input type="range" min="0" max="359" value="0" id="er" style="display:none">';
+ const h=e=>{const v=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(v!=null){heading=(v+360)%360;got=true}};window.addEventListener("deviceorientationabsolute",h,true);window.addEventListener("deviceorientation",h,true);
+ setTimeout(()=>{const er=$("er");if(!got&&er){er.style.display="block";$("ei").textContent="Pas de capteur : tournez la molette.";er.oninput=e=>{heading=+e.target.value;got=true}}},1800);
+ let nextPing=0,iv=setInterval(()=>{if(!got)return;const d=Math.abs(((heading-target+540)%360)-180),diff=180-d>=0?Math.abs(((heading-target+540)%360)-180):0;const dd=Math.min(Math.abs(heading-target),360-Math.abs(heading-target));$("nd").style.transform="rotate("+(heading)+"deg)";const now=performance.now(),gap=150+dd*8;if(now>nextPing){nextPing=now+gap;tone(500+(180-dd)*5,.08,"sine",.15);if(dd<30)vib(20)}
+  if(dd<12){hold+=.05;if(hold>=2){finish(true,"Écho creux : derrière le mur du fond de la cave !");return}}else hold=Math.max(0,hold-.05);$("eb").style.width=hold/2*100+"%";$("ei").textContent=dd<12?"Ça sonne creux…":(dd<40?"Chaud…":"Froid…")},50);
+ mini.clean=()=>{clearInterval(iv);window.removeEventListener("deviceorientation",h,true);window.removeEventListener("deviceorientationabsolute",h,true)}}
+/* -- radio fantôme : réglez la fréquence -- */
+function tune(b){$("mD").textContent="Réglez la radio sur la fréquence de Gaston. Écoutez : le grésillement s'efface quand vous approchez.";const target=20+Math.random()*60;b.innerHTML='<div style="font-size:60px">📻</div><h1 id="fq">—</h1><input type="range" min="0" max="100" step=".1" value="5" id="tr"><div class="bar"><i id="tb"></i></div>';
+ let g=null,n=null,o=null,hold=0;if(AC){n=AC.createBufferSource();n.buffer=noiseBuf();n.loop=true;g=AC.createGain();g.gain.value=.2;n.connect(g);g.connect(master);n.start();o=AC.createOscillator();o.type="sine";o.frequency.value=196;const og=AC.createGain();og.gain.value=0;o.connect(og);og.connect(master);o.start();o.og=og}
+ const tr=$("tr");const upd=()=>{const v=+tr.value,d=Math.abs(v-target);$("fq").textContent=(88+v*.2).toFixed(1)+" FM";if(g){g.gain.value=Math.min(.35,d/30*.35);o.og.gain.value=d<8?.15*(1-d/8):0}};tr.oninput=upd;upd();
+ const iv=setInterval(()=>{const d=Math.abs(+tr.value-target);if(d<1.2){hold+=.05;if(hold>=1.2){finish(true,"« …Basile… farine… chaussons… » La voix de Gaston est claire.");return}}else hold=Math.max(0,hold-.05);$("tb").style.width=hold/1.2*100+"%"},50);
+ mini.clean=()=>{clearInterval(iv);try{n&&n.stop();o&&o.stop()}catch(e){}}}
+/* -- secouez ! -- */
+function shake(b){$("mD").textContent="Secouez le téléphone de toutes vos forces pour faire apparaître le fantôme !";let c=0,last=0;b.innerHTML='<div style="font-size:90px" id="sk">📳</div><div class="bar"><i id="sb2"></i></div><button class="btn" id="stap">Je tape à la place</button>';
+ const add=()=>{c++;$("sb2").style.width=Math.min(100,c/14*100)+"%";tone(120+c*20,.1,"sawtooth",.12);vib(30);$("sk").style.transform="rotate("+(c%2?14:-14)+"deg)";if(c>=14)finish(true,"Bouh ! Gaston surgit derrière le boulanger.")};
+ const m=e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;const g=Math.hypot(a.x||0,a.y||0,a.z||0);const now=Date.now();if(Math.abs(g-9.8)>14&&now-last>180){last=now;add()}};window.addEventListener("devicemotion",m);$("stap").onclick=add;mini.clean=()=>window.removeEventListener("devicemotion",m)}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* reprise automatique si code mémorisé dans l'URL */
+if(urlc&&urlc.length===4)setTimeout(()=>$("go").click(),300);
+window.__ph={st,onMsg,get L(){return L}};
+</script></body></html>

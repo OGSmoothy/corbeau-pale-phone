@@ -1,0 +1,8 @@
+Téléphone de l'inspectrice — app compagnon du jeu « Le Corbeau Pâle »
+
+Hébergement (https obligatoire pour gyroscope/vibration/son) :
+1. Créez un dépôt GitHub public nommé « corbeau-pale-phone ».
+2. Déposez-y tous les fichiers de ce dossier (index.html, manifest.webmanifest, icon.svg, sw.js).
+3. Settings > Pages > Source : branche main, dossier / (root).
+4. Le lien sera : https://<votre-compte>.github.io/corbeau-pale-phone/
+Dans le jeu (PC) : bouton 📱 (ou touche P) -> code à 4 lettres -> à saisir sur le téléphone.
